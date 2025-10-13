@@ -11,6 +11,60 @@
 </head>
 
 <body>
+    <?php 
+    //codigo para realizar busca no banco de dados
+    //1º passo: capturar os dados de entrada 
+
+    $id = $_POST["txtId"];
+    
+    //variaveis que vão receber
+    //os dados retornados do banco de dados 
+    
+    $descricao = "";
+    $data_entrega = "";
+    $prioridade = "";
+    $responsavel = "";
+
+    //2º preparar a instrução sql - select 
+    $sql = "SELECT * FROM tarefa    WHERE id = ?";
+
+    //3º preparar onde será executado o comando sql
+    $comando = $conexão->prepare($sql);
+
+    //4º relacionar os parametros do comando sql 
+    $comando->bind_param("i", $id);
+
+    //5º executar o comando 
+    $comando->execute();
+
+    //os codigos abaixo são feitos apenas
+    //quando ouver retorno de banco do
+    //banco de dados (select)
+
+    //6º capturar os dados vindos do comando select 
+    $resultado = $comando->get_result();
+
+    if ($resultado->num_rows == 0)
+    {
+        echo "<h1>Tarefa inexistente!</h1>";
+    }
+    else
+    {
+        //resultado pode ter varias linhas com dados
+        //para pegar UMA linha com um conjunto 
+        //de valores usamos o fetch_assoc()
+        $valores = $resultado->fecth_assoc();
+        $descricao = $valores["descricao"];
+        $responsavel = $valores["resonpavel"];
+        $data_entrega = $valores["data_entrega"];
+        $prioridade = $valores["prioridade"];
+
+        echo $descricao;
+        echo $responsavel;
+        echo $data_entrega;
+        echo $prioridade;
+    }
+    ?>
     <form method="post">
     <div class="container">
         <div class="row">
